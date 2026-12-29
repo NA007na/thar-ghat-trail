@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thar Ghat Trail</title>
+<meta name="claude:search" content="A 3D off-road driving game in the browser. Drive a detailed Mahindra Thar 4x4 through a misty Western Ghats style valley: red mud trails, river fords, rock gardens and forest. Race twelve checkpoints or roam freely, change paint and time of day. A jeep mud-driving simulator with water reflections, glowing lamps and drifting fog.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400..900;1,900&family=Saira+Stencil+One&display=swap">
+<style>
+:root{--red:#d8231c;--ink:#fff;--glass:rgba(14,20,16,.58);--line:rgba(255,255,255,.2)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#10160f;color:var(--ink);color-scheme:dark;font:500 16px/1.45 Saira,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+h1{font-weight:900;font-size:clamp(40px,min(6.4vw,10vh),84px);line-height:.92;margin:0;letter-spacing:-.01em;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+h2{font-weight:800;font-size:32px;line-height:1.05;margin:0 0 10px}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:16px;background:#1b2a1d;z-index:9;padding:24px;transition:opacity .7s}
+#load p{margin:0}#bar{height:6px;width:min(420px,80vw);background:rgba(255,255,255,.18)}#bar i{display:block;height:100%;width:3%;background:var(--red);transition:width .25s}
+.ui{position:fixed;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 14px rgba(0,0,0,.5)}
+#menu{inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:clamp(16px,3vw,44px);pointer-events:none;overflow:auto;scrollbar-width:none;background:linear-gradient(90deg,rgba(8,14,10,.62),rgba(8,14,10,.12) 46%,transparent 62%)}
+#menu>*{pointer-events:auto}
+#menu .lead{max-width:30em;margin:14px 0 0;font-size:17px}
+.opts{display:grid;gap:12px;width:min(480px,100%)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>b{flex:0 0 100%;font-weight:600;font-size:15px}
+.chip{min-height:44px;padding:0 14px;background:var(--glass);border:1px solid var(--line)}
+.chip:hover{background:rgba(255,255,255,.16)}.chip[aria-pressed=true]{background:#fff;color:#141a15;text-shadow:none;border-color:#fff;font-weight:700}
+.paint{width:46px;height:44px;border:2px solid rgba(255,255,255,.35)}.paint[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
+.go{min-height:56px;padding:0 26px;background:var(--red);font-weight:800;font-size:19px;text-shadow:none}.go:hover{background:#f0352d}
+.alt{min-height:56px;padding:0 22px;background:var(--glass);border:1px solid var(--line);font-weight:700;font-size:17px}.alt:hover{background:rgba(255,255,255,.18)}
+.fine{font-size:13px;opacity:.82;margin:0;max-width:62em}
+kbd{font:700 13px/1 Saira,sans-serif;border:1px solid rgba(255,255,255,.5);padding:3px 6px;margin-right:4px;display:inline-block}
+.keys{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin:0 0 10px}
+#top{top:18px;left:50%;transform:translateX(-50%);text-align:center}
+#time{font-weight:800;font-size:40px;line-height:1}#cp{font-size:16px;font-weight:600}
+#next{display:inline-block;margin-top:6px;font-weight:700;font-size:17px}#arrow{display:inline-block;width:0;height:0;border:8px solid transparent;border-top:0;border-bottom:17px solid var(--red);margin-right:10px;vertical-align:-2px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+#map{left:20px;bottom:20px;width:190px;height:190px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:#223}
+#clu{right:22px;bottom:18px;width:230px;height:200px}
+#clu svg{width:100%;height:100%;overflow:visible}
+#tilt{right:22px;top:18px;display:flex;gap:18px}#tilt div{text-align:center;font-size:15px;font-weight:700}#tilt svg{width:66px;height:46px;display:block;overflow:visible;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+#drv{right:262px;bottom:24px;display:flex;gap:14px;align-items:center}#drv svg{width:84px;height:117px}#modes{display:grid;gap:5px}#modes button{width:52px;min-height:36px;font-weight:800;font-size:17px;background:var(--glass);border:1px solid var(--line)}#modes .sel{background:#fff;color:#141a15;text-shadow:none}#modes .wait{animation:bl .4s steps(2) infinite;border-color:#ffb02e;color:#ffb02e}@keyframes bl{50%{opacity:.25}}
+#wade{left:50%;bottom:26px;transform:translateX(-50%);width:230px;text-align:center;font-weight:700;font-size:15px}#wade i{display:block;height:8px;background:rgba(255,255,255,.25);margin-top:5px;position:relative}#wade i b{position:absolute;inset:0 auto 0 0;background:#fff}
+#toast{left:50%;top:27%;transform:translateX(-50%);font-weight:800;font-size:30px;text-align:center;opacity:0;transition:opacity .25s;width:min(90vw,700px);pointer-events:none}
+#toast.on{opacity:1}
+.panel{inset:0;display:grid;place-content:center;gap:14px;background:rgba(9,15,11,.66);padding:24px;text-align:center}.panel .row{justify-content:center}
+#ftime{font-weight:900;font-size:72px;line-height:1}
+#touch{inset:auto 0 0 0;height:0}#touch button{position:absolute;width:76px;height:76px;border-radius:50%;background:var(--glass);border:2px solid rgba(255,255,255,.55);font-weight:800;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none}
+#touch .sm{width:48px;height:48px;font-size:13px}
+#fps{left:20px;top:16px;font-size:13px;opacity:.75}
+@media(min-width:761px){.cab #clu{display:none}.cab #map{width:140px;height:140px;bottom:auto;top:52px}.cab #drv{right:20px}.cab #wade{bottom:auto;top:96px}}
+@media(max-width:760px){#map{width:104px;height:104px;left:12px;bottom:auto;top:12px}#tilt,#drv{display:none}#clu{width:150px;height:130px;right:50%;transform:translateX(50%);bottom:112px}#fps{display:none}#time{font-size:30px}#top{top:12px}h1{font-size:44px}.keys{display:none}#wade{bottom:252px}#menu{background:linear-gradient(rgba(8,14,10,.6),rgba(8,14,10,.15) 45%,rgba(8,14,10,.6))}}
+@media(max-height:500px){#map{width:104px;height:104px;left:12px;bottom:auto;top:12px}#tilt,#drv,#fps{display:none}#clu{width:138px;height:120px;right:50%;transform:translateX(50%);bottom:6px}#wade{bottom:132px}#top{top:8px}#time{font-size:28px}}
+@media(prefers-reduced-motion:reduce){#toast,#load{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Game view"></canvas>
+<div id="load"><h1>Thar Ghat Trail</h1><p id="lmsg">Starting engine</p><div id="bar"><i></i></div></div>
+
+<div id="menu" class="ui" hidden>
+  <div><h1>Thar<br>Ghat Trail</h1><p class="lead">Red mud, river fords and a forest full of fog. Take the Thar round twelve gates, or go wherever it will climb.</p></div>
+  <div class="opts">
+    <div class="row" id="paints"><b>Paint: <span id="pname">Red Rage</span></b></div>
+    <div class="row" id="tods"><b>Time of day</b></div>
+    <div class="row" id="quals"><b>Graphics</b></div>
+    <div class="row"><button class="go" id="race">Start timed run</button><button class="alt" id="roam">Free roam</button></div>
+  </div>
+  <div>
+    <p class="keys"><span><kbd>W A S D</kbd>drive</span><span><kbd>Space</kbd>handbrake</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>2H, 4H, 4L</span><span><kbd>Q</kbd><kbd>E</kbd>indicators</span><span><kbd>Z</kbd>hazards</span><span><kbd>L</kbd>headlamps</span><span><kbd>B</kbd>high beam</span><span><kbd>C</kbd>camera</span><span><kbd>T</kbd>time of day</span><span><kbd>R</kbd>recover</span><span><kbd>H</kbd>horn</span><span><kbd>U</kbd>hide display</span><span><kbd>M</kbd>mute</span><span><kbd>Esc</kbd>pause</span></p>
+    <p class="fine">Drag to look around. Gamepads work too. Unofficial fan project, not affiliated with or endorsed by Mahindra. Thar is a trademark of its owner.</p>
+  </div>
+</div>
+
+<div id="hud" hidden>
+  <div id="fps" class="ui"></div>
+  <div id="top" class="ui"><div id="time">0:00.0</div><div id="cp"></div><div id="next"><i id="arrow"></i><span id="dist"></span></div></div>
+  <canvas id="map" class="ui" width="380" height="380" aria-label="Map"></canvas>
+  <div id="tilt" class="ui">
+    <div><svg viewBox="-33 -23 66 46"><g id="pit"><path fill="#fff" d="M-27 5v-6l3-1v-11h30l6 11 15 2 1 6h-4a6 6 0 0 0-12 0h-20a6 6 0 0 0-12 0z"/><circle cx="-13" cy="6" r="5" fill="#fff"/><circle cx="19" cy="6" r="5" fill="#fff"/></g></svg><span id="pt">0°</span></div>
+    <div><svg viewBox="-33 -23 66 46"><g id="rol"><path fill="#fff" d="M-15-14h30l3 12v10h-36V-2z"/><path fill="#fff" d="M-19 6h8v8h-8zM11 6h8v8h-8z"/></g></svg><span id="rl">0°</span></div>
+  </div>
+  <div id="clu" class="ui"><svg viewBox="0 0 230 200"><path d="M35 178A100 100 0 1 1 195 178" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9"/><path id="rpm" d="M35 178A100 100 0 1 1 195 178" fill="none" stroke="#d8231c" stroke-width="9" pathLength="100" stroke-dasharray="0 100"/><g fill="#3dff86"><path id="iL" d="M66 66l20-16v10h14v12h-14v10z" style="opacity:.12"/><path id="iR" d="M164 66l-20-16v10h-14v12h14v10z" style="opacity:.12"/></g><text id="spd" x="115" y="128" text-anchor="middle" fill="#fff" font-size="68" font-weight="800">0</text><text x="115" y="150" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">km/h</text><text id="gear" x="115" y="184" text-anchor="middle" fill="#fff" font-size="24" font-weight="800">1</text></svg></div>
+  <div id="drv" class="ui"><svg viewBox="0 0 92 128" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4"><path d="M18 22h56M18 104h56"/><path id="shF" d="M46 22v36"/><path id="shR" d="M46 66v38"/></g><g stroke="#fff" stroke-width="2"><rect id="w0" x="6" y="6" width="14" height="32"/><rect id="w1" x="72" y="6" width="14" height="32"/><rect id="w2" x="6" y="88" width="14" height="32"/><rect id="w3" x="72" y="88" width="14" height="32"/></g><rect id="tc" x="37" y="53" width="18" height="18"/><circle cx="46" cy="22" r="6" fill="#fff"/><circle cx="46" cy="104" r="6" fill="#fff"/><path id="dl" d="M37 95l18 18M55 95l-18 18" stroke="#ffb02e" stroke-width="5" style="opacity:0"/></svg><div id="modes"><button data-m="2H">2H</button><button data-m="4H">4H</button><button data-m="4L">4L</button></div></div>
+  <div id="wade" class="ui" hidden><span id="wtx"></span><i><b></b></i></div>
+  <div id="touch" class="ui" hidden><button id="tL" style="left:14px;bottom:26px">Left</button><button id="tR" style="left:102px;bottom:26px">Right</button><button id="tB" style="right:102px;bottom:26px">Brake</button><button id="tG" style="right:14px;bottom:26px">Go</button><button id="tM" style="right:14px;bottom:114px;width:60px;height:60px;font-size:14px">4x4</button><button id="tQ" class="sm" aria-label="Left indicator" style="left:14px;bottom:114px">&#9664;</button><button id="tE" class="sm" aria-label="Right indicator" style="left:70px;bottom:114px">&#9654;</button><button id="tC" class="sm" style="right:82px;bottom:auto;top:calc(-100vh + 14px)">View</button><button id="tH" class="sm" style="right:14px;bottom:auto;top:calc(-100vh + 82px)">Lamp</button><button id="tP" style="right:14px;bottom:auto;top:calc(-100vh + 14px);width:60px;height:60px;font-size:13px">Pause</button></div>
+</div>
+<div id="toast" class="ui" role="status"></div>
+
+<div id="pause" class="ui panel" hidden><h2>Paused</h2><div class="row"><button class="go" id="resume">Keep driving</button><button class="alt" id="recover">Recover to trail</button><button class="alt" id="quit">Main menu</button></div></div>
+<div id="fin" class="ui panel" hidden><h2 id="fhead">Trail complete</h2><div id="ftime"></div><p id="fbest" style="margin:0"></p><div class="row"><button class="go" id="again">Run it again</button><button class="alt" id="fmenu">Main menu</button></div></div>
+
+<script type="module">
+const msg = document.getElementById('lmsg');
+try {
+  window.THREE = await import('three');
+  for (const f of ['core', 'textures', 'world', 'stickers', 'thar', 'physics', 'audio', 'post', 'main'])
+    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/' + f + '.js'; s.onload = ok; s.onerror = () => no(Error('could not load ' + f)); document.body.append(s); });
+  await G.boot();
+} catch (e) {
+  console.error(e);
+  msg.textContent = 'The game could not start: ' + e.message + '. It needs WebGL 2 and an internet connection for the 3D library.';
+}
+</script>
+</body>
+</html>
