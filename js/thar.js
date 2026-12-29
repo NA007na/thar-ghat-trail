@@ -368,7 +368,7 @@
       R(300, 66, 324, 10); R(168, 212, 420, 10);
     };
     // Indian high-security registration plate, 500 x 120 mm: hologram and blue IND at the left, black embossed characters with INDIA film
-    const REG = '24 BH 4122 N', np = G.canvasTex(2000, 480, (g, w, h) => {
+    const REG = 'THAR', np = G.canvasTex(2000, 480, (g, w, h) => {
       g.fillStyle = '#eceeed'; g.fillRect(0, 0, w, h); g.strokeStyle = '#17181a'; g.lineWidth = 9; g.beginPath(); g.roundRect(15, 15, w - 30, h - 30, 34); g.stroke(); g.textAlign = 'center'; g.textBaseline = 'middle';
       g.save(); g.beginPath(); g.rect(24, 24, w - 48, h - 48); g.clip(); g.translate(w / 2, h / 2); g.rotate(-PI / 4); g.fillStyle = 'rgba(120,130,140,.13)'; g.font = '700 30px "Saira",Arial'; for (let y = -1100; y < 1100; y += 82) for (let x = -1100; x < 1100; x += 150) g.fillText('INDIA', x + (y / 82 & 1) * 75, y); g.restore();
       const hg = g.createLinearGradient(62, 62, 146, 146); hg.addColorStop(0, '#dfe6ea'); hg.addColorStop(.35, '#9fb4c2'); hg.addColorStop(.6, '#e9eef0'); hg.addColorStop(1, '#8c9aa6'); g.fillStyle = hg; g.fillRect(62, 60, 84, 84); g.strokeStyle = '#44586a'; g.lineWidth = 4; g.beginPath(); g.arc(104, 102, 32, 0, 7); g.stroke(); g.lineWidth = 2; for (let k = 0; k < 24; k++) { g.beginPath(); g.moveTo(104, 102); g.lineTo(104 + Math.cos(k * PI / 12) * 31, 102 + Math.sin(k * PI / 12) * 31); g.stroke(); }
